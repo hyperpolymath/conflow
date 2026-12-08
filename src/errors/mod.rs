@@ -202,8 +202,8 @@ impl From<std::io::Error> for ConflowError {
     }
 }
 
-impl From<serde_yaml::Error> for ConflowError {
-    fn from(e: serde_yaml::Error) -> Self {
+impl From<yaml_serde::Error> for ConflowError {
+    fn from(e: yaml_serde::Error) -> Self {
         Self::Yaml {
             message: e.to_string(),
         }

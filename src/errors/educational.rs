@@ -107,29 +107,20 @@ impl EducationalMessage {
 
     /// Create a message explaining CUE vs Nickel choice
     pub fn tool_choice_explanation(file: &Path, recommended: &str) -> Self {
-        let extension = file
-            .extension()
-            .and_then(|e| e.to_str())
-            .unwrap_or("unknown");
-
-        let (explanation, alternative) = match recommended {
-            "cue" => (
+        let explanation = match recommended {
+            "cue" => {
                 "CUE is recommended because:\n\
                  • Your config uses constraint validation\n\
                  • No complex logic or functions detected\n\
-                 • CUE's unification semantics fit well",
-                "If you need to generate configs programmatically,\n\
-                 consider using Nickel for generation + CUE for validation.",
-            ),
-            "nickel" => (
+                 • CUE's unification semantics fit well"
+            }
+            "nickel" => {
                 "Nickel is recommended because:\n\
                  • Complex logic detected (functions, conditionals)\n\
                  • Config generation patterns found\n\
-                 • Full programming language features needed",
-                "After generating with Nickel, you can pipe\n\
-                 the output to CUE for constraint validation.",
-            ),
-            _ => ("", ""),
+                 • Full programming language features needed"
+            }
+            _ => "",
         };
 
         Self {

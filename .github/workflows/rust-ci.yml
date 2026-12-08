@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   rust-ci:
-    uses: hyperpolymath/standards/.github/workflows/rust-ci-reusable.yml@8f2ee50841e216cd8c192eeb68953118190f105c
+    uses: metadatastician/standards/.github/workflows/rust-ci-reusable.yml@c46166e8fc4f83262b4a5df04f58177f9c4939fe
     with:
       enable_audit: true
       enable_coverage: true

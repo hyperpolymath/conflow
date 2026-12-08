@@ -492,7 +492,7 @@ impl TemplateGenerator {
 
             if path.extension().and_then(|s| s.to_str()) == Some("yaml") {
                 let content = std::fs::read_to_string(&path)?;
-                let template: Template = serde_yaml::from_str(&content).map_err(|e| {
+                let template: Template = yaml_serde::from_str(&content).map_err(|e| {
                     ConflowError::Yaml {
                         message: e.to_string(),
                     }

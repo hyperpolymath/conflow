@@ -4,7 +4,6 @@
 //!
 //! Checks project compliance with RSR requirements and generates reports.
 
-use std::collections::HashMap;
 use std::path::Path;
 
 use crate::pipeline::{Pipeline, PipelineValidator};
@@ -12,7 +11,6 @@ use crate::ConflowError;
 
 use super::requirements::{
     CueValidation, PatternCheck, RsrRequirement, RsrRequirementClass, RsrRequirementRegistry,
-    ValidationChecks,
 };
 
 /// Compliance level based on requirements met

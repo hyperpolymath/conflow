@@ -10,8 +10,7 @@ use std::path::{Path, PathBuf};
 
 use crate::cache::FilesystemCache;
 use crate::executors::create_default_executors;
-use crate::pipeline::{ExecutionOptions, Pipeline, PipelineExecutor, PipelineResult};
-use crate::ConflowError;
+use crate::pipeline::{ExecutionOptions, Pipeline, PipelineExecutor};
 
 /// Trigger types for RSR integration
 #[derive(Debug, Clone, Serialize, Deserialize)]

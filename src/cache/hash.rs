@@ -8,7 +8,7 @@ use blake3::Hasher;
 use std::path::Path;
 
 use crate::errors::ConflowError;
-use crate::pipeline::{Input, Stage};
+use crate::pipeline::Stage;
 
 /// Content hasher for generating cache keys
 pub struct ContentHasher {
@@ -106,10 +106,8 @@ impl ContentHasher {
                 message: e.to_string(),
             })?;
 
-            for entry in matches {
-                if let Ok(path) = entry {
-                    files.push(path);
-                }
+            for path in matches.flatten() {
+                files.push(path);
             }
         }
 

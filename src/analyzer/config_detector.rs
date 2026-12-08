@@ -35,23 +35,22 @@ pub fn detect_format(content: &str, path: &Path) -> Result<ConfigFormat, Conflow
     let trimmed = content.trim();
 
     // JSON detection
-    if (trimmed.starts_with('{') && trimmed.ends_with('}'))
-        || (trimmed.starts_with('[') && trimmed.ends_with(']'))
+    if ((trimmed.starts_with('{') && trimmed.ends_with('}'))
+        || (trimmed.starts_with('[') && trimmed.ends_with(']')))
+        && serde_json::from_str::<serde_json::Value>(content).is_ok()
     {
-        if serde_json::from_str::<serde_json::Value>(content).is_ok() {
-            return Ok(ConfigFormat::Json);
-        }
+        return Ok(ConfigFormat::Json);
     }
 
     // TOML detection (look for = assignments and [sections])
-    if trimmed.contains(" = ") || trimmed.contains("\n[") {
-        if toml::from_str::<toml::Value>(content).is_ok() {
-            return Ok(ConfigFormat::Toml);
-        }
+    if (trimmed.contains(" = ") || trimmed.contains("\n["))
+        && toml::from_str::<toml::Value>(content).is_ok()
+    {
+        return Ok(ConfigFormat::Toml);
     }
 
     // YAML detection
-    if serde_yaml::from_str::<serde_yaml::Value>(content).is_ok() {
+    if yaml_serde::from_str::<yaml_serde::Value>(content).is_ok() {
         // Could be YAML (most formats are valid YAML)
         // Check for YAML-specific patterns
         if trimmed.contains(": ") || trimmed.starts_with("---") || trimmed.contains("\n- ") {

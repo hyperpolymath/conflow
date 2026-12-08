@@ -26,7 +26,7 @@ pub struct Complexity {
 }
 
 /// Analyze the complexity of configuration content
-pub fn analyze_complexity(content: &str, format: ConfigFormat) -> Complexity {
+pub fn analyze_complexity(content: &str, _format: ConfigFormat) -> Complexity {
     let mut complexity = Complexity {
         has_logic: false,
         has_functions: false,

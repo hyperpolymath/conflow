@@ -256,7 +256,7 @@ impl RsrConfig {
             message: e.to_string(),
         })?;
 
-        serde_yaml::from_str(&content).map_err(|e| ConflowError::Yaml {
+        yaml_serde::from_str(&content).map_err(|e| ConflowError::Yaml {
             message: e.to_string(),
         })
     }
@@ -269,7 +269,7 @@ impl RsrConfig {
 
     /// Save to file
     pub fn save(&self, path: &Path) -> Result<(), ConflowError> {
-        let content = serde_yaml::to_string(self).map_err(|e| ConflowError::Yaml {
+        let content = yaml_serde::to_string(self).map_err(|e| ConflowError::Yaml {
             message: e.to_string(),
         })?;
 
@@ -338,7 +338,7 @@ impl RsrConfig {
             })?;
 
             let imported: Vec<RsrRequirement> =
-                serde_yaml::from_str(&content).map_err(|e| ConflowError::Yaml {
+                yaml_serde::from_str(&content).map_err(|e| ConflowError::Yaml {
                     message: e.to_string(),
                 })?;
 

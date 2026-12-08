@@ -12,7 +12,7 @@ use tokio::process::Command;
 
 use super::{resolve_globs, ExecutionResult, Executor};
 use crate::errors::ConflowError;
-use crate::pipeline::{Input, NickelCommand, Output, OutputFormat, Stage, Tool};
+use crate::pipeline::{NickelCommand, Output, OutputFormat, Stage, Tool};
 
 /// Nickel executor
 pub struct NickelExecutor {
@@ -226,6 +226,7 @@ impl Executor for NickelExecutor {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pipeline::Input;
 
     fn make_nickel_stage(name: &str, command: NickelCommand) -> Stage {
         Stage {

@@ -205,7 +205,11 @@ stages:
     assert_eq!(pipeline.stages.len(), 1);
 
     let result = PipelineValidator::validate(&pipeline).expect("validate should not error");
-    assert!(result.is_valid(), "pipeline should be valid: {:?}", result.errors);
+    assert!(
+        result.is_valid(),
+        "pipeline should be valid: {:?}",
+        result.errors
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -291,8 +295,7 @@ fn e2e_large_json_line_count() {
 #[test]
 fn e2e_nickel_generation_patterns_detected() {
     let dir = tempfile::TempDir::new().unwrap();
-    let content =
-        "let xs = std.map (fun x => x * 2) [1, 2, 3, 4, 5] in { values = xs }\n";
+    let content = "let xs = std.map (fun x => x * 2) [1, 2, 3, 4, 5] in { values = xs }\n";
     let path = write_temp(&dir, "gen.ncl", content);
 
     let analyzer = ConfigAnalyzer::new();

@@ -366,7 +366,7 @@ impl RsrRequirementRegistry {
         })?;
 
         let reqs: Vec<RsrRequirement> =
-            serde_yaml::from_str(&content).map_err(|e| crate::ConflowError::Yaml {
+            yaml_serde::from_str(&content).map_err(|e| crate::ConflowError::Yaml {
                 message: e.to_string(),
             })?;
 

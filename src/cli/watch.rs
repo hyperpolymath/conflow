@@ -4,9 +4,9 @@
 
 use colored::Colorize;
 use miette::Result;
-use notify::{RecursiveMode, Watcher};
+use notify::RecursiveMode;
 use notify_debouncer_mini::{new_debouncer, DebouncedEventKind};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::channel;
 use std::time::Duration;
 
@@ -93,7 +93,7 @@ pub async fn run(pipeline_path: PathBuf, debounce_ms: u64, verbose: bool) -> Res
     Ok(())
 }
 
-async fn run_pipeline(pipeline_path: &PathBuf, verbose: bool) {
+async fn run_pipeline(pipeline_path: &Path, verbose: bool) {
     let start = std::time::Instant::now();
 
     // Load pipeline

@@ -18,56 +18,56 @@ use std::path::PathBuf;
 // ---------------------------------------------------------------------------
 
 /// Small: a minimal YAML service config.
-const SMALL_YAML: &str = "\
-name: svc\n\
-port: 8080\n\
-debug: false\n\
-replicas: 1\n\
-log_level: info\n";
+const SMALL_YAML: &str = r#"name: svc
+port: 8080
+debug: false
+replicas: 1
+log_level: info
+"#;
 
 /// Medium: a realistic Kubernetes Deployment manifest.
-const MEDIUM_YAML: &str = "\
-apiVersion: apps/v1\n\
-kind: Deployment\n\
-metadata:\n\
-  name: my-service\n\
-  namespace: default\n\
-  labels:\n\
-    app: my-service\n\
-    tier: backend\n\
-spec:\n\
-  replicas: 3\n\
-  selector:\n\
-    matchLabels:\n\
-      app: my-service\n\
-  template:\n\
-    metadata:\n\
-      labels:\n\
-        app: my-service\n\
-    spec:\n\
-      containers:\n\
-        - name: app\n\
-          image: my-service:latest\n\
-          ports:\n\
-            - containerPort: 8080\n\
-          env:\n\
-            - name: LOG_LEVEL\n\
-              value: info\n\
-            - name: DB_HOST\n\
-              value: postgres\n\
-          resources:\n\
-            requests:\n\
-              cpu: 100m\n\
-              memory: 128Mi\n\
-            limits:\n\
-              cpu: 500m\n\
-              memory: 512Mi\n\
-          readinessProbe:\n\
-            httpGet:\n\
-              path: /health\n\
-              port: 8080\n\
-            initialDelaySeconds: 5\n\
-            periodSeconds: 10\n";
+const MEDIUM_YAML: &str = r#"apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-service
+  namespace: default
+  labels:
+    app: my-service
+    tier: backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-service
+  template:
+    metadata:
+      labels:
+        app: my-service
+    spec:
+      containers:
+        - name: app
+          image: my-service:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: LOG_LEVEL
+              value: info
+            - name: DB_HOST
+              value: postgres
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+"#;
 
 /// Large: a JSON config with 100 key-value pairs.
 fn large_json() -> String {
@@ -151,15 +151,15 @@ fn bench_analyzer_large(c: &mut Criterion) {
 }
 
 fn bench_pipeline_parse_small(c: &mut Criterion) {
-    let yaml = "\
-version: \"1\"\n\
-name: bench-pipeline\n\
-stages:\n\
-  - name: validate\n\
-    tool:\n\
-      type: cue\n\
-      command: vet\n\
-    input: \"*.json\"\n";
+    let yaml = r#"version: "1"
+name: bench-pipeline
+stages:
+  - name: validate
+    tool:
+      type: cue
+      command: vet
+    input: "*.json"
+"#;
 
     c.bench_function("pipeline/parse_small_yaml", |b| {
         b.iter(|| {
@@ -237,10 +237,6 @@ criterion_group!(
     bench_pipeline_parse_small,
 );
 
-criterion_group!(
-    format_benches,
-    bench_analyzer_nickel,
-    bench_analyzer_cue,
-);
+criterion_group!(format_benches, bench_analyzer_nickel, bench_analyzer_cue,);
 
 criterion_main!(analyzer_benches, format_benches);

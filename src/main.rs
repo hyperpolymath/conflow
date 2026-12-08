@@ -56,9 +56,7 @@ async fn main() -> Result<()> {
             conflow::cli::watch::run(pipeline, debounce, cli.verbose).await
         }
         // Config validation
-        Commands::Validate { pipeline } => {
-            conflow::cli::validate::run(pipeline, cli.verbose).await
-        }
+        Commands::Validate { pipeline } => conflow::cli::validate::run(pipeline, cli.verbose).await,
         // Cache management
         Commands::Cache { action } => conflow::cli::cache::run(action, cli.verbose).await,
         // Pipeline graph visualisation

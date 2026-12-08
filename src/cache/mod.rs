@@ -8,7 +8,7 @@ mod filesystem;
 mod hash;
 
 pub use filesystem::FilesystemCache;
-pub use hash::ContentHasher;
+pub use hash::{hash_file, hash_string, ContentHasher};
 
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};

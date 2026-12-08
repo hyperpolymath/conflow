@@ -90,7 +90,8 @@ const DETERMINISM_CASES: &[TestInput] = &[
     },
     TestInput {
         filename: "packages.toml",
-        content: "[dependencies]\nserde = \"1.0\"\ntokio = { version = \"1\", features = [\"full\"] }\n",
+        content:
+            "[dependencies]\nserde = \"1.0\"\ntokio = { version = \"1\", features = [\"full\"] }\n",
         expected_format: ConfigFormat::Toml,
     },
 ];

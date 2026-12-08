@@ -1,15 +1,77 @@
-# This workflow is managed by gh actions-lock.
 # SPDX-License-Identifier: MPL-2.0
 # This workflow is managed by gh actions-lock.
 name: Mirror to Git Forges
 on:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/mirror.yml
+      - .github/scripts/*mirror-fast-forward.sh
+      - .github/scripts/mirror-known-hosts
   workflow_dispatch:
-permissions:
-  actions: read
-  contents: read
+
+permissions: {}
+
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check fast-forward, divergent and missing histories
+        run: bash .github/scripts/test-mirror-fast-forward.sh
+
   mirror:
-    uses: hyperpolymath/standards/.github/workflows/mirror-reusable.yml@8f2ee50841e216cd8c192eeb68953118190f105c
-    secrets: inherit
+    needs: verify
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      github.repository == 'hyperpolymath/conflow' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: gitlab.com
+            namespace: hyperpolymath
+            namespace_var: GITLAB_ORG
+            flag: GITLAB_MIRROR_ENABLED
+            key: GITLAB_SSH_KEY
+          - host: bitbucket.org
+            namespace: hyperpolymath-dev
+            namespace_var: BITBUCKET_ORG
+            flag: BITBUCKET_MIRROR_ENABLED
+            key: BITBUCKET_SSH_KEY
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fast-forward existing main
+        if: vars[matrix.flag] == 'true'
+        env:
+          MIRROR_HOST: ${{ matrix.host }}
+          MIRROR_NAMESPACE: ${{ matrix.namespace }}
+          CONFIGURED_NAMESPACE: ${{ vars[matrix.namespace_var] || vars.MIRROR_ORG || github.repository_owner }}
+          MIRROR_KEY: ${{ secrets[matrix.key] }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${MIRROR_KEY:?The enabled mirror requires its existing deploy key}"
+          if [[ "$CONFIGURED_NAMESPACE" != "$MIRROR_NAMESPACE" ]]; then
+            echo "Mirror namespace has changed. Review the destination before pushing." >&2
+            exit 1
+          fi
+          eval "$(ssh-agent -s)" >/dev/null
+          trap 'ssh-agent -k >/dev/null' EXIT
+          printf '%s\n' "$MIRROR_KEY" | tr -d '\r' | ssh-add - >/dev/null
+          unset MIRROR_KEY
+          export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=$GITHUB_WORKSPACE/.github/scripts/mirror-known-hosts"
+          bash .github/scripts/mirror-fast-forward.sh "git@$MIRROR_HOST:$MIRROR_NAMESPACE/conflow.git"

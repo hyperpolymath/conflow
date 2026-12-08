@@ -53,6 +53,15 @@ jobs:
       MIRROR_NAMESPACE: ${{ matrix.namespace }}
       CONFIGURED_NAMESPACE: ${{ vars[matrix.namespace_var] || vars.MIRROR_ORG || github.repository_owner }}
     steps:
+      - name: Restrict mirror network access
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            codeload.github.com:443
+            ${{ matrix.host }}:22
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -61,9 +70,9 @@ jobs:
         if: matrix.host == 'gitlab.com' && vars[matrix.flag] == 'true'
         env:
           MIRROR_KEY: ${{ secrets.GITLAB_SSH_KEY }}
-        run: bash .github/scripts/authenticated-mirror.sh
+        run: ssh-agent bash .github/scripts/authenticated-mirror.sh
       - name: Fast-forward Bitbucket main
         if: matrix.host == 'bitbucket.org' && vars[matrix.flag] == 'true'
         env:
           MIRROR_KEY: ${{ secrets.BITBUCKET_SSH_KEY }}
-        run: bash .github/scripts/authenticated-mirror.sh
+        run: ssh-agent bash .github/scripts/authenticated-mirror.sh

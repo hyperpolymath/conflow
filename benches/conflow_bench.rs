@@ -237,10 +237,6 @@ criterion_group!(
     bench_pipeline_parse_small,
 );
 
-criterion_group!(
-    format_benches,
-    bench_analyzer_nickel,
-    bench_analyzer_cue,
-);
+criterion_group!(format_benches, bench_analyzer_nickel, bench_analyzer_cue,);
 
 criterion_main!(analyzer_benches, format_benches);

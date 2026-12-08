@@ -45,7 +45,7 @@ jobs:
             namespace_var: GITLAB_ORG
             flag: GITLAB_MIRROR_ENABLED
           - host: bitbucket.org
-            namespace: hyperpolymath-dev
+            namespace: hyperpolymath
             namespace_var: BITBUCKET_ORG
             flag: BITBUCKET_MIRROR_ENABLED
     env:

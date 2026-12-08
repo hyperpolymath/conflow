@@ -52,12 +52,12 @@ impl Pipeline {
 
     /// Parse pipeline from YAML string
     pub fn from_yaml(yaml: &str) -> Result<Self, crate::ConflowError> {
-        serde_yaml::from_str(yaml).map_err(Into::into)
+        yaml_serde::from_str(yaml).map_err(Into::into)
     }
 
     /// Serialize pipeline to YAML
     pub fn to_yaml(&self) -> Result<String, crate::ConflowError> {
-        serde_yaml::to_string(self).map_err(Into::into)
+        yaml_serde::to_string(self).map_err(Into::into)
     }
 
     /// Get a stage by name

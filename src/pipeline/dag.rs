@@ -10,7 +10,7 @@ use petgraph::graph::{DiGraph, NodeIndex};
 use std::collections::HashMap;
 
 use crate::errors::ConflowError;
-use crate::pipeline::{Pipeline, Stage};
+use crate::pipeline::Pipeline;
 
 /// Builder for stage dependency DAGs
 pub struct DagBuilder {
@@ -84,7 +84,6 @@ impl DagBuilder {
             Ok(_) => Ok(()),
             Err(cycle) => {
                 // Find cycle members
-                let cycle_start = &self.index_to_name[&cycle.node_id()];
                 let stages = self.find_cycle_members(cycle.node_id());
                 Err(ConflowError::CircularDependency { stages })
             }
@@ -181,7 +180,7 @@ impl DagBuilder {
         let mut out = String::from("graph TD\n");
 
         // Add nodes
-        for (name, _) in &self.name_to_index {
+        for name in self.name_to_index.keys() {
             out.push_str(&format!("    {}[{}]\n", name, name));
         }
 
@@ -257,6 +256,7 @@ impl Default for DagBuilder {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::pipeline::Stage;
     use crate::pipeline::{CueCommand, Input, Tool};
 
     fn make_test_pipeline(stages: Vec<(&str, Vec<&str>)>) -> Pipeline {

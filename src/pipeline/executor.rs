@@ -153,17 +153,15 @@ impl PipelineExecutor {
                 // Cache successful result
                 if !options.no_cache {
                     if let Some(ref cache) = self.cache {
-                        let mut cache_write = cache.write().await;
+                        let cache_write = cache.write().await;
                         let _ = cache_write.store(stage, &result).await;
                     }
                 }
             } else {
                 println!("\r  {} {} failed", "✗".red(), stage.name.bold());
 
-                if options.verbose {
-                    if !result.stderr.is_empty() {
-                        eprintln!("{}", result.stderr.dimmed());
-                    }
+                if options.verbose && !result.stderr.is_empty() {
+                    eprintln!("{}", result.stderr.dimmed());
                 }
 
                 if !stage.allow_failure {

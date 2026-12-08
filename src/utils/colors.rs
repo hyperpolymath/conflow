@@ -4,7 +4,7 @@
 //!
 //! Provides consistent color schemes across the CLI.
 
-use colored::{Color, Colorize};
+use colored::Colorize;
 
 /// Style for success messages
 pub fn success(msg: &str) -> colored::ColoredString {

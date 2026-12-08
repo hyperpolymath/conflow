@@ -11,6 +11,7 @@ mod recommender;
 
 pub use complexity::Complexity;
 pub use config_detector::ConfigFormat;
+pub use patterns::{detect_patterns, ConfigPattern};
 pub use recommender::{Alternative, RecommendedTool, ToolRecommendation};
 
 use std::path::Path;

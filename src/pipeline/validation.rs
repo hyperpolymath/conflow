@@ -60,23 +60,13 @@ impl PipelineValidator {
     fn validate_stage(stage: &Stage, pipeline: &Pipeline, result: &mut ValidationResult) {
         // Validate tool configuration
         match &stage.tool {
-            Tool::Cue {
-                command,
-                schemas,
-                flags,
-                ..
-            } => {
+            Tool::Cue { schemas, .. } => {
                 Self::validate_cue_stage(stage, schemas, result);
             }
-            Tool::Nickel {
-                command,
-                file,
-                flags,
-                ..
-            } => {
+            Tool::Nickel { file, .. } => {
                 Self::validate_nickel_stage(stage, file, result);
             }
-            Tool::Shell { command, shell } => {
+            Tool::Shell { command, .. } => {
                 if command.is_empty() {
                     result.add_error(&format!("Stage '{}': Shell command is empty", stage.name));
                 }

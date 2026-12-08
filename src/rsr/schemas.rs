@@ -229,7 +229,7 @@ impl RsrSchemaRegistry {
                 })?;
 
                 let schema: SchemaDefinition =
-                    serde_yaml::from_str(&content).map_err(|e| ConflowError::Yaml {
+                    yaml_serde::from_str(&content).map_err(|e| ConflowError::Yaml {
                         message: e.to_string(),
                     })?;
 

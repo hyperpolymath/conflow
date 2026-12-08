@@ -12,7 +12,7 @@ use tokio::process::Command;
 
 use super::{resolve_globs, ExecutionResult, Executor};
 use crate::errors::ConflowError;
-use crate::pipeline::{CueCommand, Input, Output, Stage, Tool};
+use crate::pipeline::{CueCommand, Output, Stage, Tool};
 
 /// CUE executor
 pub struct CueExecutor {
@@ -179,9 +179,6 @@ impl Executor for CueExecutor {
         } else {
             let exit_code = output.status.code().unwrap_or(-1);
 
-            // Generate helpful error message
-            let help = ConflowError::stage_failed_with_help(&stage.name, stderr.clone(), "cue");
-
             Ok(ExecutionResult {
                 success: false,
                 stdout,
@@ -222,7 +219,7 @@ impl Executor for CueExecutor {
     }
 
     fn validate_stage(&self, stage: &Stage) -> Result<(), ConflowError> {
-        let Tool::Cue { schemas, .. } = &stage.tool else {
+        let Tool::Cue { .. } = &stage.tool else {
             return Err(ConflowError::InvalidStage {
                 stage: stage.name.clone(),
                 reason: "Not a CUE stage".to_string(),
@@ -239,7 +236,7 @@ impl Executor for CueExecutor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::pipeline::CacheConfig;
+    use crate::pipeline::Input;
 
     fn make_cue_stage(name: &str, command: CueCommand) -> Stage {
         Stage {

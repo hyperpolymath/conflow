@@ -4,7 +4,7 @@
 
 use colored::Colorize;
 use miette::Result;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use super::OutputFormat;
 use crate::analyzer::ConfigAnalyzer;
@@ -45,7 +45,7 @@ pub async fn run(files: Vec<PathBuf>, format: OutputFormat, verbose: bool) -> Re
     Ok(())
 }
 
-fn print_text_analysis(file: &PathBuf, analysis: &crate::analyzer::Analysis, verbose: bool) {
+fn print_text_analysis(file: &Path, analysis: &crate::analyzer::Analysis, verbose: bool) {
     println!();
     println!("{}: {}", "Analyzing".bold(), file.display());
     println!("{}", "═".repeat(50));
@@ -137,7 +137,7 @@ fn print_text_analysis(file: &PathBuf, analysis: &crate::analyzer::Analysis, ver
     println!();
 }
 
-fn print_json_analysis(file: &PathBuf, analysis: &crate::analyzer::Analysis) -> Result<()> {
+fn print_json_analysis(file: &Path, analysis: &crate::analyzer::Analysis) -> Result<()> {
     let json = serde_json::json!({
         "file": file.display().to_string(),
         "format": format!("{:?}", analysis.format),

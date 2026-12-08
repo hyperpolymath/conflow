@@ -1,15 +1,78 @@
-# This workflow is managed by gh actions-lock.
 # SPDX-License-Identifier: MPL-2.0
 # This workflow is managed by gh actions-lock.
 name: Mirror to Git Forges
 on:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - .github/workflows/mirror.yml
+      - .github/scripts/*mirror-fast-forward.sh
+      - .github/scripts/authenticated-mirror.sh
+      - .github/scripts/mirror-known-hosts
   workflow_dispatch:
-permissions:
-  actions: read
-  contents: read
+
+permissions: {}
+
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check fast-forward, divergent and missing histories
+        run: bash .github/scripts/test-mirror-fast-forward.sh
+
   mirror:
-    uses: hyperpolymath/standards/.github/workflows/mirror-reusable.yml@8f2ee50841e216cd8c192eeb68953118190f105c
-    secrets: inherit
+    needs: verify
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main' &&
+      github.repository == 'hyperpolymath/conflow' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: gitlab.com
+            namespace: hyperpolymath
+            namespace_var: GITLAB_ORG
+            flag: GITLAB_MIRROR_ENABLED
+          - host: bitbucket.org
+            namespace: hyperpolymath-dev
+            namespace_var: BITBUCKET_ORG
+            flag: BITBUCKET_MIRROR_ENABLED
+    env:
+      MIRROR_HOST: ${{ matrix.host }}
+      MIRROR_NAMESPACE: ${{ matrix.namespace }}
+      CONFIGURED_NAMESPACE: ${{ vars[matrix.namespace_var] || vars.MIRROR_ORG || github.repository_owner }}
+    steps:
+      - name: Restrict mirror network access
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: block
+          allowed-endpoints: >-
+            github.com:443
+            api.github.com:443
+            codeload.github.com:443
+            ${{ matrix.host }}:22
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fast-forward GitLab main
+        if: matrix.host == 'gitlab.com' && vars[matrix.flag] == 'true'
+        env:
+          MIRROR_KEY: ${{ secrets.GITLAB_SSH_KEY }}
+        run: ssh-agent bash .github/scripts/authenticated-mirror.sh
+      - name: Fast-forward Bitbucket main
+        if: matrix.host == 'bitbucket.org' && vars[matrix.flag] == 'true'
+        env:
+          MIRROR_KEY: ${{ secrets.BITBUCKET_SSH_KEY }}
+        run: ssh-agent bash .github/scripts/authenticated-mirror.sh

@@ -29,7 +29,7 @@ permissions:
   contents: read
 jobs:
   governance:
-    uses: metadatastician/standards/.github/workflows/governance-reusable.yml@8f2ee50841e216cd8c192eeb68953118190f105c
+    uses: metadatastician/standards/.github/workflows/governance-reusable.yml@1ded685afb366dededa9f372f82fb58cd45f3c7b
     permissions:
       actions: read
       contents: read

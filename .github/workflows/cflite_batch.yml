@@ -11,12 +11,17 @@ permissions:
 jobs:
   BatchFuzzing:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Allow for compilation and upload around the 30-minute fuzzing budget.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         sanitizer: [address]
     steps:
+      # Create the shared output as the hosted runner (builder UID 1001)
+      # before the ClusterFuzzLite action would create it as root.
+      - name: Prepare fuzz output directory
+        run: mkdir -p "$GITHUB_WORKSPACE/build-out"
       - name: Build Fuzzers (${{ matrix.sanitizer }})
         id: build
         uses: google/clusterfuzzlite/actions/build_fuzzers@884713a6c30a92e5e8544c39945cd7cb630abcd1 # v1

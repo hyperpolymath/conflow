@@ -11,7 +11,8 @@ permissions:
 jobs:
   BatchFuzzing:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Allow for compilation and upload around the 30-minute fuzzing budget.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

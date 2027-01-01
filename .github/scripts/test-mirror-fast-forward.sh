@@ -20,7 +20,7 @@ fi
 git push --quiet "$remote" HEAD:refs/heads/main
 git commit --quiet --allow-empty -m next
 bash "$mirror_script" "$remote"
-test "$(git --git-dir="$remote" rev-parse main)" = "$(git rev-parse HEAD)"
+[[ "$(git --git-dir="$remote" rev-parse main)" == "$(git rev-parse HEAD)" ]]
 bash "$mirror_script" "$remote"
 git switch --quiet -c independent HEAD~1
 git commit --quiet --allow-empty -m independent
@@ -29,4 +29,4 @@ if bash "$mirror_script" "$remote"; then
   echo 'Divergent history must never be replaced.' >&2
   exit 1
 fi
-test "$(git --git-dir="$remote" rev-parse main)" = "$before"
+[[ "$(git --git-dir="$remote" rev-parse main)" == "$before" ]]

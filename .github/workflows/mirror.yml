@@ -44,7 +44,7 @@ jobs:
             namespace: hyperpolymath
             namespace_var: GITLAB_ORG
             flag: GITLAB_MIRROR_ENABLED
-          - host: bitbucket.org
+          - host: ssh.bitbucket.org
             namespace: hyperpolymath
             namespace_var: BITBUCKET_ORG
             flag: BITBUCKET_MIRROR_ENABLED
@@ -72,7 +72,7 @@ jobs:
           MIRROR_KEY: ${{ secrets.GITLAB_SSH_KEY }}
         run: ssh-agent bash .github/scripts/authenticated-mirror.sh
       - name: Fast-forward Bitbucket main
-        if: matrix.host == 'bitbucket.org' && vars[matrix.flag] == 'true'
+        if: matrix.host == 'ssh.bitbucket.org' && vars[matrix.flag] == 'true'
         env:
           MIRROR_KEY: ${{ secrets.BITBUCKET_SSH_KEY }}
         run: ssh-agent bash .github/scripts/authenticated-mirror.sh

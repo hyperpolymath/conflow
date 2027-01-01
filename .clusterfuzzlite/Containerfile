@@ -6,6 +6,9 @@ FROM gcr.io/oss-fuzz-base/base-builder-rust@sha256:73c1d5648db54100639339d411a5d
 RUN useradd --create-home --uid 1001 builder \
     && install -d -o builder -g builder /rustc "$WORK" "$OUT" "$SRC/conflow"
 ENV HOME=/home/builder CARGO_HOME=/home/builder/.cargo
+# OSS-Fuzz stages the archive here before invoking cargo-fuzz. Keep /usr/lib read-only.
+ENV LIB_FUZZING_ENGINE=$WORK/libFuzzingEngine.a \
+    LIB_FUZZING_ENGINE_DEPRECATED=$WORK/libFuzzingEngine.a
 
 COPY --chown=builder:builder Cargo.toml Cargo.lock $SRC/conflow/
 COPY --chown=builder:builder src $SRC/conflow/src
